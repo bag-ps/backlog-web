@@ -57,6 +57,7 @@ button{font:inherit;cursor:pointer}
 .veil.open{display:flex}
 .sheet{background:var(--panel);color:var(--ink);width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-height:92dvh;overflow:auto}
 .top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+#vTot .top{position:sticky;top:0;background:var(--panel);margin:-16px 0 0;padding:16px 0 10px;z-index:1}
 .top h2{margin:0;font-size:22px;font-weight:800;flex:1}
 .back{min-height:44px;min-width:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-size:20px;font-weight:800}
 .fold{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 2px;border:0;background:none}
@@ -262,7 +263,7 @@ $("cal").addEventListener("click",e=>{const b=e.target.closest("[data-day]");if(
   if(st.dates[cur]===ds)delete st.dates[cur];else st.dates[cur]=ds;save();render();renderCal()});
 function renderIn(){renderCal();const it=st.items.find(x=>x.id===cur);$("inT").textContent=it?it.name:"";$("inSum").textContent=fmt(total(cur));
   const l=list(cur);$("log").innerHTML=l.length?l.map((x,i)=>`<li>${esc(fmt(x))}<button type="button" data-x="${i}" aria-label="${esc(fmt(x))} 지우기">✕</button></li>`).join(""):`<li class="none">아직 넣은 값이 없어요</li>`}
-grid.addEventListener("click",e=>{const b=e.target.closest(".it");if(!b)return;cur=b.dataset.id;val.value="";initCalMonth();renderIn();open($("vIn"))});
+grid.addEventListener("click",e=>{const b=e.target.closest(".it");if(!b)return;if(!undoFn){clearTimeout(tt);toast.classList.remove("show")}cur=b.dataset.id;val.value="";initCalMonth();renderIn();open($("vIn"))});
 function parse(s){s=String(s).trim().replace(/[,·。]/g,".").replace(/\s/g,"");if(s==="")return "";const n=Number(s);return isFinite(n)?n:null}
 document.querySelectorAll("[data-d]").forEach(b=>b.addEventListener("click",()=>{const p=parse(val.value);const base=p===null||p===""?0:p;val.value=fmt(base+Number(b.dataset.d))}));
 $("bClr").addEventListener("click",()=>{val.value="";val.focus()});
@@ -318,8 +319,8 @@ $("bTot").addEventListener("click",()=>{totFold=false;renderTot();open($("vTot")
 
 /* toast */
 const toast=$("toast"),tUndo=$("tUndo");let tt=null,undoFn=null;
-function say(msg,undo){$("tMsg").textContent=msg;undoFn=undo||null;tUndo.hidden=!undo;toast.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove("show"),undo?7000:2000)}
-tUndo.addEventListener("click",()=>{if(undoFn)undoFn();toast.classList.remove("show")});
+function say(msg,undo){$("tMsg").textContent=msg;undoFn=undo||null;tUndo.hidden=!undo;toast.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>{toast.classList.remove("show");undoFn=null},undo?7000:2000)}
+tUndo.addEventListener("click",()=>{if(undoFn)undoFn();undoFn=null;toast.classList.remove("show")});
 
 /* reset */
 $("bReset").addEventListener("click",()=>open($("vRs")));
