@@ -57,7 +57,8 @@ button{font:inherit;cursor:pointer}
 .veil.open{display:flex}
 .sheet{background:var(--panel);color:var(--ink);width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-height:92dvh;overflow:auto}
 .top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-#vTot .top{position:sticky;top:0;background:var(--panel);margin:-16px 0 0;padding:16px 0 10px;z-index:1}
+#vTot .sheet{padding-top:0}
+#vTot .top{position:sticky;top:0;background:var(--panel);margin:0;padding:16px 0 10px;z-index:1}
 .top h2{margin:0;font-size:22px;font-weight:800;flex:1}
 .back{min-height:44px;min-width:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-size:20px;font-weight:800}
 .fold{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 2px;border:0;background:none}
