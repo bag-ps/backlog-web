@@ -7,6 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="백로그">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="backlog-version" content="11">
 <meta name="theme-color" content="#000000">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.json">
@@ -194,6 +195,10 @@ footer .btn:not(.pri):active{background:var(--panel)}
     <button class="btn" id="bGrp" style="width:100%">묶음 추가</button>
     <div class="sec">화면</div>
     <div class="seg" id="theme"><button data-t="dark">어둡게</button><button data-t="light">밝게</button></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:16px;color:var(--mute);font-size:14px">
+      <span>백로그 v11</span><button type="button" class="btn" id="updateCheck" style="padding-inline:14px;font-size:14px">업데이트 확인</button>
+    </div>
+    <small role="status" id="updateMsg"></small>
   </div>
 </div>
 
@@ -290,8 +295,8 @@ function parse(s){s=String(s).trim().replace(/[,·。]/g,".").replace(/\s/g,"");
 document.querySelectorAll("[data-d]").forEach(b=>b.addEventListener("click",()=>{const p=parse(val.value);const base=p===null||p===""?0:p;val.value=fmt(base+Number(b.dataset.d))}));
 $("bClr").addEventListener("click",()=>{val.value="";val.focus()});
 $("fIn").addEventListener("submit",e=>{e.preventDefault();const p=parse(val.value);
-  if(p===""||(p===0&&st.dates[cur])){back();return}
-  if(p===null||p===0){say(p===null?"숫자만 넣어 주세요":"더할 값을 먼저 넣어 주세요");return}(st.vals[cur]=st.vals[cur]||[]).push(p);st.day=today();save();render();
+  if(p===""||p===0){back();return}
+  if(p===null){say("숫자만 넣어 주세요");return}(st.vals[cur]=st.vals[cur]||[]).push(p);st.day=today();save();render();
   const it=st.items.find(x=>x.id===cur);say(`${it?it.name:""} +${fmt(p)} → ${fmt(total(cur))}`);back()});
 $("fIn").addEventListener("mousedown",e=>{if(e.target.closest("button")&&document.activeElement===val)e.preventDefault()});
 val.addEventListener("focus",()=>setTimeout(()=>val.scrollIntoView({block:"center"}),250));
@@ -380,6 +385,41 @@ $("bAdd").addEventListener("click",()=>{st.items.push({id:"n"+(st.seq++),name:"�
 applyTheme();render();
 }
 </script>
-<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+<script>
+(()=>{
+ const btn=document.getElementById("updateCheck"),msg=document.getElementById("updateMsg")
+ const version=Number(document.querySelector('meta[name="backlog-version"]').content)
+ let checking=false,lastCheck=0
+ const worker="serviceWorker" in navigator?navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).catch(()=>null):Promise.resolve(null)
+ async function check(manual=false){
+  if(checking||document.hidden)return
+  if(!manual&&(document.querySelector(".veil.open,.toast.show")||Date.now()-lastCheck<30000))return
+  checking=true
+  if(manual){btn.disabled=true;msg.textContent="확인 중…"}
+  const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),8000)
+  try{
+   if(manual)worker.then(reg=>reg?.update()).catch(()=>{})
+   const res=await fetch("./index.html?check="+Date.now(),{cache:"no-store",signal:abort.signal})
+   if(!res.ok)throw Error()
+   const found=(await res.text()).match(/<meta name="backlog-version" content="(\d+)">/)
+   if(!found)throw Error()
+   lastCheck=Date.now()
+   const latest=Number(found[1])
+   if(latest<=version){if(manual)msg.textContent="현재 최신 버전이에요.";return}
+   if(document.hidden||document.querySelector(".toast.show")||document.querySelector(manual?".veil.open:not(#vEd)":".veil.open")||document.activeElement?.matches("input,textarea")){
+    lastCheck=0
+    if(manual)msg.textContent="입력을 마친 뒤 다시 확인해 주세요."
+    return
+   }
+   location.replace("./?v="+latest)
+  }catch{if(manual)msg.textContent="업데이트를 확인하지 못했어요. 연결 후 다시 시도해 주세요."}
+  finally{clearTimeout(timer);checking=false;btn.disabled=false}
+ }
+ btn.addEventListener("click",()=>check(true))
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()})
+ window.addEventListener("online",()=>check())
+ window.addEventListener("pageshow",()=>check())
+})()
+</script>
 </body>
 </html>
