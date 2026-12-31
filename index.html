@@ -290,7 +290,7 @@ function parse(s){s=String(s).trim().replace(/[,·。]/g,".").replace(/\s/g,"");
 document.querySelectorAll("[data-d]").forEach(b=>b.addEventListener("click",()=>{const p=parse(val.value);const base=p===null||p===""?0:p;val.value=fmt(base+Number(b.dataset.d))}));
 $("bClr").addEventListener("click",()=>{val.value="";val.focus()});
 $("fIn").addEventListener("submit",e=>{e.preventDefault();const p=parse(val.value);
-  if(p===0&&st.dates[cur]){back();return}
+  if((p===""||p===0)&&st.dates[cur]){back();return}
   if(p===null||p===""||p===0){say(p===null?"숫자만 넣어 주세요":"더할 값을 먼저 넣어 주세요");return}(st.vals[cur]=st.vals[cur]||[]).push(p);st.day=today();save();render();
   const it=st.items.find(x=>x.id===cur);say(`${it?it.name:""} +${fmt(p)} → ${fmt(total(cur))}`);back()});
 $("fIn").addEventListener("mousedown",e=>{if(e.target.closest("button")&&document.activeElement===val)e.preventDefault()});
