@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="백로그">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="backlog-version" content="15">
+<meta name="backlog-version" content="16">
 <meta name="theme-color" content="#17191b">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.json">
@@ -161,6 +161,8 @@ header h1{display:flex;align-items:center;gap:8px;font-size:22px;letter-spacing:
 .it{padding:13px 13px 13px;display:flex;flex-direction:column;justify-content:space-between;border-radius:11px;box-shadow:none;min-height:74px;align-items:stretch}
 .it .n{color:var(--idle);font-weight:560;font-size:16px;letter-spacing:-.02em;line-height:1.15;align-self:start;word-break:keep-all}
 .it.on,.it:not(.on){box-shadow:none;background:var(--panel)}
+.it.on:not(:active){background:#313131;background:color-mix(in srgb,var(--acc) 6%,var(--panel))}
+html.light .it.on:not(:active){background:#fff8f1;background:color-mix(in srgb,var(--acc) 9%,var(--panel))}
 .it.on .n{color:var(--label)}
 .it .v,.it:not(.on) .v{font-size:34px;font-weight:610;letter-spacing:-.035em;line-height:1;align-self:start}
 .it:not(.on) .v{height:34px;display:flex;align-items:center;font-size:0}
@@ -341,7 +343,7 @@ footer #tUndo::after{content:"";position:absolute;inset:0}
     <div id="grpList"></div>
     <button class="btn" id="bGrp" style="width:100%">묶음 추가</button>
     <div style="display:flex;align-items:center;justify-content:space-between;margin-top:16px;color:var(--mute);font-size:14px">
-      <span>백로그 v15</span><button type="button" class="btn" id="updateCheck">업데이트 확인</button>
+      <span>백로그 v16</span><button type="button" class="btn" id="updateCheck">업데이트 확인</button>
     </div>
     <small role="status" id="updateMsg"></small>
 
