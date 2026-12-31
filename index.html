@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="백로그">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="backlog-version" content="14">
+<meta name="backlog-version" content="15">
 <meta name="theme-color" content="#17191b">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.json">
@@ -168,7 +168,7 @@ header h1{display:flex;align-items:center;gap:8px;font-size:22px;letter-spacing:
 .it .dot{background:none;color:var(--mute);font-size:13px;font-weight:500;letter-spacing:-.01em;margin:0;padding:0;min-width:0;height:auto;line-height:1.3}
 .it .info{display:flex;align-items:baseline;justify-content:space-between;gap:2px;flex-wrap:wrap;width:100%}
 .it:active{background:var(--panel2);transform:scale(.975)}
-footer{padding:7px 14px 13px 18px;grid-template-columns:minmax(108px,1fr) minmax(152px,1.3fr);align-items:center;border:0;gap:12px}
+footer{padding:7px 14px 13px 18px;grid-template-columns:minmax(112px,1fr) clamp(56px,18vw,80px) minmax(108px,1.15fr);align-items:center;border:0;gap:12px}
 .count{font-size:14px;display:flex;gap:6px;align-items:baseline;letter-spacing:-.025em;font-weight:500}
 .count b{color:var(--ink);font-size:19px;font-weight:680;letter-spacing:-.02em}
 .count span{font-size:16px;letter-spacing:-.01em}
@@ -213,7 +213,7 @@ footer{padding:7px 14px 13px 18px;grid-template-columns:minmax(108px,1fr) minmax
 .fold{font-size:14px;gap:7px;color:var(--mute)}
 .fold .sw{transform:scale(.86)}
 #rsYes{background:var(--red);color:var(--bg)}
-#bReset{color:var(--red)}
+#bReset{color:var(--red);min-height:46px;font-size:15px}
 #vMenu .option{width:100%;display:flex;align-items:center;gap:12px;min-height:54px;font-size:17px;font-weight:550}
 #vMenu .option+.option{border-top:1px solid var(--line)}
 #vMenu .note{display:block;border-top:1px solid var(--line);margin:9px 0 0;padding:18px 0 5px;color:var(--mute);font-size:14px}
@@ -279,6 +279,7 @@ footer #tUndo::after{content:"";position:absolute;inset:0}
   <footer>
     <div class="toast" id="toast"><span role="status" id="tMsg"></span><button id="tUndo" aria-describedby="tMsg" hidden>되돌리기</button></div>
     <span class="count" id="cnt" aria-live="polite"></span>
+    <button class="btn" id="bReset">초기화</button>
     <button class="btn pri" id="bTot">합계 보기 <svg class="" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M4 12h15m-6.5-6.5L19 12l-6.5 6.5"/></svg></button>
   </footer>
 </div>
@@ -286,7 +287,6 @@ footer #tUndo::after{content:"";position:absolute;inset:0}
   <section class="sheet">
     <div class="top"><h2 id="menuT">더보기</h2><button class="back" data-back aria-label="닫기"><svg class="" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="m6 6 12 12m0-12L6 18"/></svg></button></div>
     <button id="bEdit" class="option"><svg class="" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M4 16 16.5 3.5q1-1 2 0l2 2q1 1 0 2L8 20l-5 1zM14 6l4 4"/></svg>항목 및 묶음 편집</button>
-    <button id="bReset" class="option"><svg class="" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M3 10a9 9 0 1 1 1 7M3 4v6h6"/></svg>입력 내역 초기화</button>
 
   </section>
 </div>
@@ -341,7 +341,7 @@ footer #tUndo::after{content:"";position:absolute;inset:0}
     <div id="grpList"></div>
     <button class="btn" id="bGrp" style="width:100%">묶음 추가</button>
     <div style="display:flex;align-items:center;justify-content:space-between;margin-top:16px;color:var(--mute);font-size:14px">
-      <span>백로그 v14</span><button type="button" class="btn" id="updateCheck">업데이트 확인</button>
+      <span>백로그 v15</span><button type="button" class="btn" id="updateCheck">업데이트 확인</button>
     </div>
     <small role="status" id="updateMsg"></small>
 
