@@ -7,8 +7,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="백로그">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="backlog-version" content="12">
-<meta name="theme-color" content="#000000">
+<meta name="backlog-version" content="13">
+<meta name="theme-color" content="#17191b">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.json">
 <meta name="claude:search" content="A one-screen phone tool for tallying backlog counts during a shift. Each item is a large button in a grid; tapping it opens a number box with quick 0.5, 1, 2 and 3 buttons, and each entry adds to that item's running total, with a list of entries that can be deleted one by one. A total button lists each item's sum and date in a fixed spreadsheet order, plus sums for item groups the user sets up. Each item can also carry a date picked from this month's calendar, shown as a small circle; group sums show the oldest date. Dark theme. Works offline and keeps values only on the phone; also called a tally counter or count sheet.">
@@ -131,52 +131,189 @@ footer .btn:not(.pri):active{background:var(--panel)}
 .toast.show{display:flex}
 .toast button{background:none;border:0;color:var(--acc);font-weight:700;min-height:48px}
 @media(prefers-reduced-motion:reduce){.it,.btn,.fold .sw,.fold .sw::after{transition:none}.it:active,.btn:active{transform:none}}
+:root,:root[data-theme]{
+ --bg:#17191B;--band:var(--bg);--panel:#25282B;--panel2:#34383C;
+ --ink:#F2F3F3;--mute:#B2B9BF;--line:#3C4044;--acc:#F4BE89;--onacc:#322216;--accentText:#F4BE89;
+ --dash:#787F86;--edge:#454B50;--filled:var(--panel);--tile:transparent;--accSoft:#42372E;--accLine:#DBB18B;
+ --green:#90D2BA;--red:#FF9992;--dotBg:transparent;--label:#DFE2E5;--idle:#BBC2C8;
+ --raised:#202326;--subtle:#303337;--track:#373A3F
+}
+html,html.light{background:var(--bg)}
+html.light{
+ --bg:#EFF0F2;--panel:#fff;--panel2:#E6E8EB;--ink:#232527;--mute:#626970;--line:#DBDEE1;
+ --acc:#934B23;--onacc:#FFFDFC;--accentText:#914B24;--dash:#91969B;--edge:#CCD0D4;--accSoft:#F8EADC;--accLine:#B16A41;--red:#AE3539;
+ --label:#313538;--idle:#5A6167;--raised:#fff;--subtle:#EDEFF1;--track:#CDD1D5
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;letter-spacing:-.025em;font-weight:500;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,input{letter-spacing:inherit;touch-action:manipulation;font:inherit;-webkit-appearance:none}
+button{background:none;color:inherit;padding:0;border:none;font-weight:600}
+button:active{opacity:.7}
+button[hidden],[hidden]{display:none!important}
+svg{flex:none;vertical-align:middle;display:block}
+#app{max-width:530px}
+header{padding:10px 10px 7px 17px;gap:0;height:68px}
+header h1{display:flex;align-items:center;gap:8px;font-size:22px;letter-spacing:-.05em;font-weight:740;flex:0 0 auto}
+#day{font-size:14px;letter-spacing:-.025em;font-weight:500;color:var(--mute);margin-left:12px;white-space:nowrap}
+.icon{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:12px}
+.icon:active{background:var(--panel2)}
+.spacer{flex:1}
+#grid{gap:7px;padding:4px 12px 10px;overscroll-behavior:contain}
+.it{padding:13px 13px 13px;display:flex;flex-direction:column;justify-content:space-between;border-radius:11px;box-shadow:none;min-height:74px;align-items:stretch}
+.it .n{color:var(--idle);font-weight:560;font-size:16px;letter-spacing:-.02em;line-height:1.15;align-self:start;word-break:keep-all}
+.it.on,.it:not(.on){box-shadow:none;background:var(--panel)}
+.it.on .n{color:var(--label)}
+.it .v,.it:not(.on) .v{font-size:34px;font-weight:610;letter-spacing:-.035em;line-height:1;align-self:start}
+.it:not(.on) .v{height:34px;display:flex;align-items:center;font-size:0}
+.it:not(.on) .v:before{content:'';background:var(--dash);width:15px;height:2px;border-radius:1px}
+.it .dot{background:none;color:var(--mute);font-size:13px;font-weight:500;letter-spacing:-.01em;margin:0;padding:0;min-width:0;height:auto;line-height:1.3}
+.it .info{display:flex;align-items:baseline;justify-content:space-between;gap:2px;flex-wrap:wrap;width:100%}
+.it:active{background:var(--panel2);transform:scale(.975)}
+footer{padding:7px 14px 13px 18px;grid-template-columns:minmax(108px,1fr) minmax(152px,1.3fr);align-items:center;border:0;gap:12px}
+.count{font-size:14px;display:flex;gap:6px;align-items:baseline;letter-spacing:-.025em;font-weight:500}
+.count b{color:var(--ink);font-size:19px;font-weight:680;letter-spacing:-.02em}
+.count span{font-size:16px;letter-spacing:-.01em}
+.btn,.sheet .btn,.back,.calnav button{box-shadow:none!important;border-radius:12px}
+#bTot{height:55px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:680;gap:12px}
+.veil{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(0,0,0,.57)}
+.sheet{border-radius:23px 23px 0 0;background:var(--raised);padding:15px 18px calc(16px + env(safe-area-inset-bottom));max-width:530px;overscroll-behavior:contain}
+.sheet::before{display:none}
+.sheet .top{margin:0 0 11px;min-height:44px;gap:10px}
+.top h2,#inT{font-size:21px;letter-spacing:-.045em}
+.sheet .top .back{order:3;margin-right:-10px;min-width:44px;min-height:44px;background:none;color:var(--mute);display:grid;place-items:center}
+.sheet .btn{background:var(--panel2);color:var(--ink);border-radius:12px;min-height:50px}
+.sheet .btn.pri{background:var(--acc);color:var(--onacc);font-weight:675}
+#fIn .top{margin:-1px 0 5px}
+#inT{flex:0 1 auto;max-width:60%}
+.sum{margin-right:auto;white-space:nowrap;font-size:15px;font-weight:500;letter-spacing:-.015em}
+.sum b{font-size:16px;font-weight:640;margin-left:2px;color:var(--ink)}
+#dateChoice{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:500;min-height:44px;letter-spacing:-.02em;color:var(--mute);padding:0 0 0 1px}
+#dateChoice span{color:var(--ink);font-weight:550}
+#dateChoice[aria-expanded=true] .chevron{transform:rotate(180deg)}
+#calPanel{margin:8px 0 12px;border-block:1px solid var(--line);padding:9px 0 3px}
+#calPanel button{min-height:44px}
+.field{margin:10px 0;display:flex;gap:8px;background:var(--bg);border-radius:12px;align-items:center;padding:2px 17px;min-height:70px}
+.field:focus-within{box-shadow:inset 0 0 0 1px var(--acc)}
+.field label{color:var(--mute);font-size:15px;white-space:nowrap;flex:none}
+#val{font-family:inherit;background:none;flex:1;padding:0;border:none;outline:none;line-height:1.25;font-size:34px;font-weight:610;letter-spacing:-.03em;caret-color:var(--acc)}
+#val::placeholder{color:var(--mute)}
+#fIn .steps{gap:7px;grid-template-columns:repeat(4,1fr) 1fr;margin:9px 0 16px}
+#fIn .steps .btn{font-size:18px;font-weight:580;min-height:51px;letter-spacing:-.025em}
+#fIn #bClr{display:grid;place-items:center;color:var(--mute)}
+#bAddV{width:100%;min-height:56px;font-size:17px}
+#bAddV:disabled{background:var(--subtle);color:var(--mute);opacity:1}
+#history{margin-top:4px;min-width:0}
+#history summary{display:flex;gap:6px;list-style:none;color:var(--mute);align-items:center;padding:0;cursor:pointer;min-height:44px;font-size:15px}
+#history summary::-webkit-details-marker{display:none}
+#history[open] summary .chevron{transform:rotate(180deg)}
+#history[open]{padding-bottom:9px}
+#history[open] #historyText{display:none}
+#historyText{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-left:auto;color:var(--mute);font-size:15px;font-weight:500;letter-spacing:0}
+.log{margin:2px 0 4px}
+#totT{margin-right:auto}
+.fold{font-size:14px;gap:7px;color:var(--mute)}
+.fold .sw{transform:scale(.86)}
+#rsYes{background:var(--red);color:var(--bg)}
+#bReset{color:var(--red)}
+#vMenu .option{width:100%;display:flex;align-items:center;gap:12px;min-height:54px;font-size:17px;font-weight:550}
+#vMenu .option+.option{border-top:1px solid var(--line)}
+#vMenu .note{display:block;border-top:1px solid var(--line);margin:9px 0 0;padding:18px 0 5px;color:var(--mute);font-size:14px}
+.toast{font-weight:570;border-radius:12px;bottom:calc(86px + env(safe-area-inset-bottom));font-size:15px;box-shadow:0 3px 12px rgba(0,0,0,.10)}
+.toast button{color:var(--bg);text-decoration:underline;text-underline-offset:4px}
+html:not(.light) .sun,html.light .moon{display:block}
+html.light .sun,html:not(.light) .moon{display:none}
+@media(max-width:374px),(max-height:680px){
+ header{height:56px;padding:4px 7px 3px 13px}
+ header h1{font-size:21px;gap:6px}
+ #day{font-size:13px;margin-left:9px}
+ .it{padding:11px 10px;min-height:68px}
+ .it .n{font-size:15px}
+ .it .dot{font-size:12px}
+ .it .v,.it:not(.on) .v{font-size:30px}
+ .it:not(.on) .v{font-size:0;height:30px}
+ #grid{gap:6px;padding:3px 9px 6px}
+ footer{padding:4px 10px 8px 14px;gap:8px}
+ #bTot{height:51px}
+ .sheet{padding-inline:13px}
+}
+@media(max-width:349px),(max-height:580px){
+ .it{padding:7px 8px;min-height:61px}
+ .it .v{font-size:27px}
+ .it .n{font-size:14px}
+ .it .dot{font-size:12px}
+ .count{gap:4px;font-size:13px}
+}
+
+#day{white-space:normal;line-height:1.25;word-break:keep-all}
+.icon{flex:none}
+#grid .it .dot{position:static}
+#grid .it .v{max-width:100%}
+#grid .it .v.long{font-size:clamp(19px,5.8vw,28px)}
+#grid .it:not(.on) .v{font-size:0}
+#dateChoice{width:100%;padding-inline:10px;border-radius:10px;background:var(--subtle)}
+#dateChoice .chevron{margin-left:auto}
+#fIn .steps .btn,#dateChoice,.calnav button{box-shadow:inset 0 0 0 1px var(--edge)!important}
+html.light{--band:var(--bg);--acc:#ffac5e;--onacc:#2b1a0d;--accentText:#c34d03;--accLine:#ec8a3c;--subtle:#e9edf0;--edge:#bcc3c9}
+html.light .cal button[aria-pressed=true]{color:var(--onacc)}
+html.light .field:focus-within{box-shadow:inset 0 0 0 2px var(--accentText)}
+.toast{max-width:calc(100% - 24px);white-space:normal}
+.toast button{flex:none}
+#updateCheck{padding:0 14px}
+@media(max-width:360px){#fIn .steps .btn{font-size:16px}#fIn .steps{gap:4px}.it .info{gap:0}}
 </style>
 </head>
 <body>
 <div id="app">
   <header>
-    <h1>백로그<small id="day">오늘</small></h1>
-    <span class="count" id="cnt"></span>
+    <h1>백로그</h1><span id="day"></span><span class="spacer"></span>
+    <button class="icon" id="switchMode" aria-label="화면 밝기 전환"><svg class="sun" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 1.7v2m0 16.6v2M1.7 12h2m16.6 0h2M4.7 4.7l1.4 1.4m11.8 11.8 1.4 1.4M4.7 19.3l1.4-1.4M17.9 6.1l1.4-1.4"/></svg><svg class="moon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" aria-hidden="true"><path d="M20.8 14.8A9.2 9.2 0 0 1 9.2 3.2a9.2 9.2 0 1 0 11.6 11.6Z"/></svg></button>
+    <button class="icon" id="menu" aria-label="더보기"><svg class="" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.25" aria-hidden="true"><path d="M4.5 12h.02M12 12h.02M19.5 12h.02"/></svg></button>
   </header>
   <main id="grid" aria-label="항목"></main>
   <footer>
-    <button class="btn" id="bReset">초기화</button>
-    <button class="btn band" id="bEdit">편집</button>
-    <button class="btn pri" id="bTot">합계</button>
+    <span class="count" id="cnt" aria-live="polite"></span>
+    <button class="btn pri" id="bTot">합계 보기 <svg class="" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M4 12h15m-6.5-6.5L19 12l-6.5 6.5"/></svg></button>
   </footer>
 </div>
+<div class="veil" id="vMenu" role="dialog" aria-modal="true" aria-labelledby="menuT">
+  <section class="sheet">
+    <div class="top"><h2 id="menuT">더보기</h2><button class="back" data-back aria-label="닫기"><svg class="" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="m6 6 12 12m0-12L6 18"/></svg></button></div>
+    <button id="bEdit" class="option"><svg class="" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M4 16 16.5 3.5q1-1 2 0l2 2q1 1 0 2L8 20l-5 1zM14 6l4 4"/></svg>항목 및 묶음 편집</button>
+    <button id="bReset" class="option"><svg class="" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M3 10a9 9 0 1 1 1 7M3 4v6h6"/></svg>입력 내역 초기화</button>
 
+  </section>
+</div>
 <div class="veil" id="vIn" role="dialog" aria-modal="true" aria-labelledby="inT">
   <form class="sheet" id="fIn">
     <div class="top">
-      <button type="button" class="back" data-back aria-label="뒤로">←</button>
+      <button type="button" class="back" data-back aria-label="닫기"><svg class="" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="m6 6 12 12m0-12L6 18"/></svg></button>
       <h2 id="inT">항목</h2>
-      <span class="sum">지금 <b class="num" id="inSum">0</b></span>
+      <span class="sum">현재 <b class="num" id="inSum">0</b></span>
     </div>
-    <div class="calh"><div class="calnav"><button type="button" id="calPrev" aria-label="이전 달">‹</button><b id="calM">이번 달</b><button type="button" id="calNext" aria-label="다음 달">›</button></div><span id="calNote">날짜를 누르면 이 항목에 저장돼요</span></div>
+    <button type="button" id="dateChoice" aria-expanded="false" aria-controls="calPanel"><svg class="" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7.7 3v4m8.6-4v4M3 10.5h18"/></svg>날짜 <span id="picked"></span><svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+    <div id="calPanel" hidden><div class="calh"><div class="calnav"><button type="button" id="calPrev" aria-label="이전 달">‹</button><b id="calM">이번 달</b><button type="button" id="calNext" aria-label="다음 달">›</button></div><span id="calNote">날짜를 누르면 이 항목에 저장돼요</span></div>
     <div class="cal" id="cal" aria-label="날짜 고르기"></div>
-    <div class="addrow">
-      <input id="val" class="num" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="0" aria-label="더할 값">
-      <button type="submit" class="btn pri" id="bAddV">더하기</button>
+    </div>
+    <div class="field">
+      <label for="val">더할 수량</label><input id="val" class="num" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="0">
     </div>
     <div class="steps">
-      <button type="button" class="btn" data-d="0.5">0.5</button>
-      <button type="button" class="btn" data-d="1">1</button>
-      <button type="button" class="btn" data-d="2">2</button>
-      <button type="button" class="btn" data-d="3">3</button>
-      <button type="button" class="btn" id="bClr">지우기</button>
+      <button type="button" class="btn" data-d="0.5">+0.5</button><button type="button" class="btn" data-d="1">+1</button><button type="button" class="btn" data-d="2">+2</button><button type="button" class="btn" data-d="3">+3</button>
+      <button type="button" class="btn" id="bClr" aria-label="입력값 지우기"><svg class="" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" aria-hidden="true"><path d="m3 12 6-8h11q2 0 2 2v12q0 2-2 2H9zM12 9l6 6m0-6-6 6"/></svg></button>
     </div>
-    <ul class="log" id="log" aria-label="넣은 기록"></ul>
+    <details id="history">
+     <summary>입력 내역 <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><span id="historyText" class="num"></span></summary>
+     <ul class="log" id="log" aria-label="넣은 기록"></ul>
+    </details>
+    <button type="submit" class="btn pri" id="bAddV">더하기</button>
   </form>
 </div>
 
 <div class="veil" id="vTot" role="dialog" aria-modal="true" aria-labelledby="totT">
   <div class="sheet">
     <div class="top">
-      <button type="button" class="back" data-back aria-label="뒤로">←</button>
+      <button type="button" class="back" data-back aria-label="닫기"><svg class="" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="m6 6 12 12m0-12L6 18"/></svg></button>
       <h2 id="totT">합계</h2>
-      <button type="button" class="fold" id="bFold" role="switch" aria-checked="false" aria-label="묶음 접기"><span class="sw" aria-hidden="true"></span></button>
+      <button type="button" class="fold" id="bFold" role="switch" aria-checked="false" aria-label="묶음별 보기">묶음별 보기<span class="sw" aria-hidden="true"></span></button>
     </div>
     <table class="tot num" id="tot"></table>
   </div>
@@ -185,7 +322,7 @@ footer .btn:not(.pri):active{background:var(--panel)}
 <div class="veil" id="vEd" role="dialog" aria-modal="true" aria-labelledby="edT">
   <div class="sheet edit">
     <div class="top">
-      <button type="button" class="back" data-back aria-label="뒤로">←</button>
+      <button type="button" class="back" data-back aria-label="닫기"><svg class="" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="m6 6 12 12m0-12L6 18"/></svg></button>
       <h2 id="edT">항목 편집</h2>
     </div>
     <p>이름을 고치거나 ↑↓로 순서를 바꿀 수 있어요.</p>
@@ -195,12 +332,11 @@ footer .btn:not(.pri):active{background:var(--panel)}
     <p>묶음 이름을 정하고 넣을 항목을 눌러 고르세요. 합계 화면에 묶음마다 더한 값이 나와요.</p>
     <div id="grpList"></div>
     <button class="btn" id="bGrp" style="width:100%">묶음 추가</button>
-    <div class="sec">화면</div>
-    <div class="seg" id="theme"><button data-t="dark">어둡게</button><button data-t="light">밝게</button></div>
     <div style="display:flex;align-items:center;justify-content:space-between;margin-top:16px;color:var(--mute);font-size:14px">
-      <span>백로그 v12</span><button type="button" class="btn" id="updateCheck" style="padding-inline:14px;font-size:14px">업데이트 확인</button>
+      <span>백로그 v13</span><button type="button" class="btn" id="updateCheck">업데이트 확인</button>
     </div>
     <small role="status" id="updateMsg"></small>
+
   </div>
 </div>
 
@@ -240,8 +376,14 @@ let st=load();
 function save(){mem=st;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 
 const $=id=>document.getElementById(id);
-function applyTheme(){document.documentElement.classList.toggle("light",st.theme==="light");$("theme").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String((st.theme||"dark")===b.dataset.t)))}
-$("theme").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st.theme=b.dataset.t;save();applyTheme()});
+function applyTheme(){
+ const light=st.theme==="light";
+ document.documentElement.classList.toggle("light",light);
+ document.querySelector('meta[name="theme-color"]').content=light?"#eff0f2":"#17191b";
+ $("switchMode").setAttribute("aria-label",light?"다크 모드":"라이트 모드")
+}
+$("switchMode").onclick=()=>{st.theme=st.theme==="light"?"dark":"light";save();applyTheme()};
+$("menu").onclick=()=>open($("vMenu"));
 const grid=$("grid");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=v=>String(+(+v).toFixed(2));
@@ -249,22 +391,22 @@ const list=id=>st.vals[id]||[];
 const total=id=>list(id).reduce((a,b)=>a+b,0);
 const has=id=>list(id).length>0;
 const dlabel=d=>(+d.slice(5,7))+"월 "+(+d.slice(8))+"일";
-const dshort=d=>d.slice(0,7)===today().slice(0,7)?String(+d.slice(8)):(+d.slice(5,7))+"/"+(+d.slice(8));
+const dshort=d=>(+d.slice(5,7))+"/"+(+d.slice(8));
 const dot=d=>d?`<span class="dot num" title="${esc(dlabel(d))}">${esc(dshort(d))}</span>`:"";
 
 function render(){
   grid.innerHTML=st.items.map(it=>{const on=has(it.id);
-    return `<button class="it${on?" on":""}" data-id="${esc(it.id)}">${dot(st.dates[it.id])}<span class="n">${esc(it.name)}</span><span class="v num">${on?esc(fmt(total(it.id))):"–"}</span></button>`}).join("");
+    return `<button class="it${on?" on":""}" data-id="${esc(it.id)}"><span class="info"><span class="n">${esc(it.name)}</span>${dot(st.dates[it.id])}</span><span class="v num${on&&fmt(total(it.id)).length>4?" long":""}">${on?esc(fmt(total(it.id))):"–"}</span></button>`}).join("");
   const n=st.items.filter(it=>has(it.id)).length;
-  $("cnt").textContent=n+" / "+st.items.length;
+  $("cnt").innerHTML='<b>'+n+'</b><span>/ '+st.items.length+'</span> 항목 입력';
   const t=today();
-  $("day").textContent=n&&st.day!==t?dlabel(st.day)+" 값이에요 · 새 날이면 초기화":dlabel(t);
+  $("day").textContent=n&&st.day!==t?dlabel(st.day)+" 값이에요 · 새 날이면 초기화":dlabel(t)+" "+"일월화수목금토"[new Date().getDay()]+"요일";
   grid.style.gridTemplateRows=st.items.length?`repeat(${Math.ceil(st.items.length/3)},minmax(min-content,1fr))`:"";
 }
 
 /* sheets + phone back button */
 let openV=null;
-function open(v){if(openV)openV.classList.remove("open");v.classList.add("open");if(!openV&&!selfPop){try{history.pushState({sheet:1},"")}catch(e){}}openV=v}
+function open(v){hideNote();v.scrollTop=0;v.querySelector(".sheet").scrollTop=0;if(openV)openV.classList.remove("open");v.classList.add("open");if(!openV&&!selfPop){try{history.pushState({sheet:1},"")}catch(e){}}openV=v}
 function shut(){if(!openV)return;openV.classList.remove("open");if(openV.id==="vEd")render();openV=null;document.activeElement&&document.activeElement.blur&&document.activeElement.blur()}
 let selfPop=0;
 function back(){if(!openV)return;shut();try{if(history.state&&history.state.sheet){selfPop++;history.back()}}catch(e){}}
@@ -276,7 +418,20 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")back()});
 /* input */
 const val=$("val");let cur=null,calY=0,calM=0;
 function initCalMonth(){const sel=st.dates[cur]||"",ref=/^\d{4}-\d{2}-\d{2}$/.test(sel)?sel:today();calY=+ref.slice(0,4);calM=+ref.slice(5,7)}
-function renderCal(){const t=today(),ty=+t.slice(0,4),tm=+t.slice(5,7);if(!calY||!calM)initCalMonth();
+function preview(){
+ let n=parse(val.value);
+ const ok=typeof n==="number"&&n!==0;
+
+ $("bAddV").textContent=ok?fmt(n)+" 더하기  ·  합계 "+fmt(total(cur)+n):"더하기"
+}
+val.addEventListener("input",preview);
+function toggleCal(show){
+ $("calPanel").hidden=!show;
+ $("dateChoice").setAttribute("aria-expanded",String(show))
+}
+$("dateChoice").onclick=()=>{toggleCal($("calPanel").hidden)};
+function renderCal(){
+ $("picked").textContent=st.dates[cur]?dlabel(st.dates[cur]):"선택";const t=today(),ty=+t.slice(0,4),tm=+t.slice(5,7);if(!calY||!calM)initCalMonth();
   const y=calY,m=calM,ym=y+"-"+String(m).padStart(2,"0");
   const first=new Date(y,m-1,1).getDay(),days=new Date(y,m,0).getDate();
   const sel=st.dates[cur]||"";
@@ -289,17 +444,17 @@ function renderCal(){const t=today(),ty=+t.slice(0,4),tm=+t.slice(5,7);if(!calY|
 $("calPrev").addEventListener("click",()=>{calM--;if(calM<1){calM=12;calY--}renderCal()});
 $("calNext").addEventListener("click",()=>{const t=today(),ty=+t.slice(0,4),tm=+t.slice(5,7);if(calY>ty||(calY===ty&&calM>=tm))return;calM++;if(calM>12){calM=1;calY++}renderCal()});
 $("cal").addEventListener("click",e=>{const b=e.target.closest("[data-day]");if(!b)return;const ds=b.dataset.day;
-  if(st.dates[cur]===ds)delete st.dates[cur];else st.dates[cur]=ds;save();render();renderCal()});
+  if(st.dates[cur]===ds)delete st.dates[cur];else st.dates[cur]=ds;toggleCal(false);save();render();renderCal()});
 function renderIn(){renderCal();const it=st.items.find(x=>x.id===cur);$("inT").textContent=it?it.name:"";$("inSum").textContent=fmt(total(cur));
-  const l=list(cur);$("log").innerHTML=l.length?l.map((x,i)=>`<li>${esc(fmt(x))}<button type="button" data-x="${i}" aria-label="${esc(fmt(x))} 지우기">✕</button></li>`).join(""):`<li class="none">아직 넣은 값이 없어요</li>`}
-grid.addEventListener("click",e=>{const b=e.target.closest(".it");if(!b)return;hideNote();cur=b.dataset.id;val.value="";initCalMonth();renderIn();open($("vIn"))});
+  const l=list(cur);$("historyText").textContent=l.length?l.map(fmt).join(" + "):"없음";preview();$("log").innerHTML=l.length?l.map((x,i)=>`<li>${esc(fmt(x))}<button type="button" data-x="${i}" aria-label="${esc(fmt(x))} 지우기">✕</button></li>`).join(""):`<li class="none">아직 넣은 값이 없어요</li>`}
+grid.addEventListener("click",e=>{const b=e.target.closest(".it");if(!b)return;hideNote();cur=b.dataset.id;val.value="";toggleCal(false);$("history").open=false;initCalMonth();renderIn();open($("vIn"))});
 function parse(s){s=String(s).trim().replace(/[,·。]/g,".").replace(/\s/g,"");if(s==="")return "";const n=Number(s);return isFinite(n)?n:null}
-document.querySelectorAll("[data-d]").forEach(b=>b.addEventListener("click",()=>{const p=parse(val.value);const base=p===null||p===""?0:p;val.value=fmt(base+Number(b.dataset.d))}));
-$("bClr").addEventListener("click",()=>{val.value="";val.focus()});
+document.querySelectorAll("[data-d]").forEach(b=>b.addEventListener("click",()=>{const p=parse(val.value);const base=p===null||p===""?0:p;val.value=fmt(base+Number(b.dataset.d));preview()}));
+$("bClr").addEventListener("click",()=>{val.value="";preview()});
 $("fIn").addEventListener("submit",e=>{e.preventDefault();const p=parse(val.value);
   if(p===""||p===0){back();return}
-  if(p===null){say("숫자만 넣어 주세요");return}(st.vals[cur]=st.vals[cur]||[]).push(p);st.day=today();save();render();
-  const it=st.items.find(x=>x.id===cur);say(`${it?it.name:""} +${fmt(p)} → ${fmt(total(cur))}`);back()});
+  if(p===null){say("숫자만 넣어 주세요");return}(st.vals[cur]=st.vals[cur]||[]).push(p);const beforeDay=st.day;st.day=today();save();render();
+  const it=st.items.find(x=>x.id===cur);const id=cur,idx=st.vals[id].length-1;back();say(`${it?it.name:""} +${fmt(p)} → ${fmt(total(id))}`,()=>{st.vals[id].splice(idx,1);st.day=beforeDay;save();render()})});
 $("fIn").addEventListener("mousedown",e=>{if(e.target.closest("button")&&document.activeElement===val)e.preventDefault()});
 val.addEventListener("focus",()=>setTimeout(()=>val.scrollIntoView({block:"center"}),250));
 $("log").addEventListener("click",e=>{const b=e.target.closest("[data-x]");if(!b)return;const i=+b.dataset.x;const id=cur;const x=list(id)[i];
@@ -349,7 +504,7 @@ $("bTot").addEventListener("click",()=>{hideNote();totFold=false;renderTot();ope
 
 /* toast */
 const toast=$("toast"),tUndo=$("tUndo");let tt=null,undoFn=null;
-function hideNote(){if(!undoFn){clearTimeout(tt);toast.classList.remove("show")}}
+function hideNote(){clearTimeout(tt);undoFn=null;toast.classList.remove("show")}
 function say(msg,undo){$("tMsg").textContent=msg;undoFn=undo||null;tUndo.hidden=!undo;toast.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>{toast.classList.remove("show");undoFn=null},undo?7000:2000)}
 tUndo.addEventListener("click",()=>{if(undoFn)undoFn();undoFn=null;toast.classList.remove("show")});
 
