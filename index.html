@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="백로그">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="backlog-version" content="13">
+<meta name="backlog-version" content="14">
 <meta name="theme-color" content="#17191b">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.json">
@@ -252,11 +252,18 @@ html.light .sun,html:not(.light) .moon{display:none}
 #dateChoice{width:100%;padding-inline:10px;border-radius:10px;background:var(--subtle)}
 #dateChoice .chevron{margin-left:auto}
 #fIn .steps .btn,#dateChoice,.calnav button{box-shadow:inset 0 0 0 1px var(--edge)!important}
-html.light{--band:var(--bg);--acc:#ffac5e;--onacc:#2b1a0d;--accentText:#c34d03;--accLine:#ec8a3c;--subtle:#e9edf0;--edge:#bcc3c9}
+html.light{--band:var(--bg);--acc:#ffac5e;--onacc:#2b1a0d;--accentText:#ac592b;--accLine:#ec8a3c;--subtle:#e9edf0;--edge:#bcc3c9}
 html.light .cal button[aria-pressed=true]{color:var(--onacc)}
 html.light .field:focus-within{box-shadow:inset 0 0 0 2px var(--accentText)}
 .toast{max-width:calc(100% - 24px);white-space:normal}
 .toast button{flex:none}
+/* On the grid, use the counter's space so the last row stays visible and tappable. */
+footer .toast.show + .count{display:none}
+footer .toast{position:relative;inset:auto;transform:none;z-index:auto;width:100%;max-width:none;height:48px;
+ flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;background:none;box-shadow:none;padding:0;color:var(--ink)}
+footer #tMsg{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+footer #tUndo{min-height:0;font-size:14px;color:var(--accentText);text-decoration:none}
+footer #tUndo::after{content:"";position:absolute;inset:0}
 #updateCheck{padding:0 14px}
 @media(max-width:360px){#fIn .steps .btn{font-size:16px}#fIn .steps{gap:4px}.it .info{gap:0}}
 </style>
@@ -270,6 +277,7 @@ html.light .field:focus-within{box-shadow:inset 0 0 0 2px var(--accentText)}
   </header>
   <main id="grid" aria-label="항목"></main>
   <footer>
+    <div class="toast" id="toast"><span role="status" id="tMsg"></span><button id="tUndo" aria-describedby="tMsg" hidden>되돌리기</button></div>
     <span class="count" id="cnt" aria-live="polite"></span>
     <button class="btn pri" id="bTot">합계 보기 <svg class="" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M4 12h15m-6.5-6.5L19 12l-6.5 6.5"/></svg></button>
   </footer>
@@ -304,7 +312,7 @@ html.light .field:focus-within{box-shadow:inset 0 0 0 2px var(--accentText)}
      <summary>입력 내역 <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><span id="historyText" class="num"></span></summary>
      <ul class="log" id="log" aria-label="넣은 기록"></ul>
     </details>
-    <button type="submit" class="btn pri" id="bAddV">더하기</button>
+    <button type="submit" class="btn pri" id="bAddV" disabled>더하기</button>
   </form>
 </div>
 
@@ -333,7 +341,7 @@ html.light .field:focus-within{box-shadow:inset 0 0 0 2px var(--accentText)}
     <div id="grpList"></div>
     <button class="btn" id="bGrp" style="width:100%">묶음 추가</button>
     <div style="display:flex;align-items:center;justify-content:space-between;margin-top:16px;color:var(--mute);font-size:14px">
-      <span>백로그 v13</span><button type="button" class="btn" id="updateCheck">업데이트 확인</button>
+      <span>백로그 v14</span><button type="button" class="btn" id="updateCheck">업데이트 확인</button>
     </div>
     <small role="status" id="updateMsg"></small>
 
@@ -350,8 +358,6 @@ html.light .field:focus-within{box-shadow:inset 0 0 0 2px var(--accentText)}
     </div>
   </div>
 </div>
-
-<div class="toast" id="toast"><span id="tMsg"></span><button id="tUndo" hidden>되돌리기</button></div>
 
 <script>
 {
@@ -407,7 +413,7 @@ function render(){
 /* sheets + phone back button */
 let openV=null;
 function open(v){hideNote();v.scrollTop=0;v.querySelector(".sheet").scrollTop=0;if(openV)openV.classList.remove("open");v.classList.add("open");if(!openV&&!selfPop){try{history.pushState({sheet:1},"")}catch(e){}}openV=v}
-function shut(){if(!openV)return;openV.classList.remove("open");if(openV.id==="vEd")render();openV=null;document.activeElement&&document.activeElement.blur&&document.activeElement.blur()}
+function shut(){if(!openV)return;openV.classList.remove("open");if(openV.id==="vEd")render();openV=null;dockNote();document.activeElement&&document.activeElement.blur&&document.activeElement.blur()}
 let selfPop=0;
 function back(){if(!openV)return;shut();try{if(history.state&&history.state.sheet){selfPop++;history.back()}}catch(e){}}
 window.addEventListener("popstate",()=>{if(selfPop>0){selfPop--;if(openV&&!selfPop){try{history.pushState({sheet:1},"")}catch(e){}}return}shut()});
@@ -421,7 +427,7 @@ function initCalMonth(){const sel=st.dates[cur]||"",ref=/^\d{4}-\d{2}-\d{2}$/.te
 function preview(){
  let n=parse(val.value);
  const ok=typeof n==="number"&&n!==0;
-
+ $("bAddV").disabled=!ok;
  $("bAddV").textContent=ok?fmt(n)+" 더하기  ·  합계 "+fmt(total(cur)+n):"더하기"
 }
 val.addEventListener("input",preview);
@@ -452,7 +458,7 @@ function parse(s){s=String(s).trim().replace(/[,·。]/g,".").replace(/\s/g,"");
 document.querySelectorAll("[data-d]").forEach(b=>b.addEventListener("click",()=>{const p=parse(val.value);const base=p===null||p===""?0:p;val.value=fmt(base+Number(b.dataset.d));preview()}));
 $("bClr").addEventListener("click",()=>{val.value="";preview()});
 $("fIn").addEventListener("submit",e=>{e.preventDefault();const p=parse(val.value);
-  if(p===""||p===0){back();return}
+  if(p===""||p===0)return;
   if(p===null){say("숫자만 넣어 주세요");return}(st.vals[cur]=st.vals[cur]||[]).push(p);const beforeDay=st.day;st.day=today();save();render();
   const it=st.items.find(x=>x.id===cur);const id=cur,idx=st.vals[id].length-1;back();say(`${it?it.name:""} +${fmt(p)} → ${fmt(total(id))}`,()=>{st.vals[id].splice(idx,1);st.day=beforeDay;save();render()})});
 $("fIn").addEventListener("mousedown",e=>{if(e.target.closest("button")&&document.activeElement===val)e.preventDefault()});
@@ -504,9 +510,16 @@ $("bTot").addEventListener("click",()=>{hideNote();totFold=false;renderTot();ope
 
 /* toast */
 const toast=$("toast"),tUndo=$("tUndo");let tt=null,undoFn=null;
+function dockNote(){
+  const host=openV||$("cnt").parentElement;
+  if(toast.parentElement!==host)host.prepend(toast)
+}
 function hideNote(){clearTimeout(tt);undoFn=null;toast.classList.remove("show")}
-function say(msg,undo){$("tMsg").textContent=msg;undoFn=undo||null;tUndo.hidden=!undo;toast.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>{toast.classList.remove("show");undoFn=null},undo?7000:2000)}
-tUndo.addEventListener("click",()=>{if(undoFn)undoFn();undoFn=null;toast.classList.remove("show")});
+function say(msg,undo){
+  dockNote();$("tMsg").textContent=msg;undoFn=undo||null;tUndo.hidden=!undo;
+  toast.classList.add("show");clearTimeout(tt);tt=setTimeout(hideNote,undo?7000:2000)
+}
+tUndo.addEventListener("click",()=>{if(undoFn)undoFn();hideNote()});
 
 /* reset */
 $("bReset").addEventListener("click",()=>open($("vRs")));
