@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="백로그">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="backlog-version" content="18">
+<meta name="backlog-version" content="19">
 <meta name="theme-color" content="#17191b">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.json">
@@ -133,7 +133,7 @@ footer .btn:not(.pri):active{background:var(--panel)}
 html,html.light{background:var(--bg)}
 html.light{
  --bg:#EFF0F2;--panel:#fff;--panel2:#E6E8EB;--ink:#232527;--mute:#626970;--line:#DBDEE1;
- --acc:#934B23;--onacc:#FFFDFC;--accentText:#914B24;--dash:#91969B;--edge:#CCD0D4;--accSoft:#F8EADC;--accLine:#B16A41;--red:#AE3539;
+ --acc:#934B23;--onacc:#FFFDFC;--accentText:#914B24;--dash:#7B8289;--edge:#CCD0D4;--accSoft:#F8EADC;--accLine:#B16A41;--red:#AE3539;
  --label:#313538;--idle:#5A6167;--raised:#fff;--subtle:#EDEFF1;--track:#CDD1D5
 }
 body{font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;letter-spacing:-.025em;font-weight:500;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -188,7 +188,10 @@ footer{padding:7px var(--side) 12px;grid-template-columns:minmax(100px,1fr) clam
 .sheet .btn.pri{background:var(--acc);color:var(--onacc);font-weight:675}
 
 /* Put the quantity controls within reach even when a history is present. */
-#fIn .top{margin:-2px 0 10px}
+#fIn{display:flex;flex-direction:column;overflow:hidden;max-height:min(92dvh,96%)}
+#fIn .top{flex:none;margin:-2px 0 10px}
+#inBody{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#bAddV{flex:none}
 #inT{flex:0 1 auto;max-width:60%}
 .sum{margin-right:auto;font-size:15px;font-weight:500;letter-spacing:-.015em;overflow-wrap:anywhere}
 .sum b{font-size:17px;font-weight:640;margin-left:2px;color:var(--ink)}
@@ -322,20 +325,22 @@ footer #tUndo::after{content:"";position:absolute;inset:0}
       <h2 id="inT">항목</h2>
       <span class="sum">현재 <b class="num" id="inSum">0</b></span>
     </div>
-    <button type="button" id="dateChoice" aria-expanded="false" aria-controls="calPanel"><svg class="" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7.7 3v4m8.6-4v4M3 10.5h18"/></svg>날짜 <span id="picked"></span><svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-    <div id="calPanel" hidden><div class="calh"><div class="calnav"><button type="button" id="calPrev" aria-label="이전 달">‹</button><b id="calM">이번 달</b><button type="button" id="calNext" aria-label="다음 달">›</button></div><span id="calNote">날짜를 누르면 이 항목에 저장돼요</span></div>
-    <div class="cal" id="cal" aria-label="날짜 고르기"></div>
-    </div>
-    <details id="history">
-     <summary><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6v5h5M3 11a9 9 0 1 1 2 7M12 7v5l3 2"/></svg>입력 내역 <span id="historyText" class="num"></span><svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-     <ul class="log" id="log" aria-label="넣은 기록"></ul>
-    </details>
-    <div class="field">
-      <label for="val">더할 수량</label><input id="val" class="num" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="0">
-      <button type="button" id="bClr" aria-label="입력값 지우기"><svg class="" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" aria-hidden="true"><path d="m3 12 6-8h11q2 0 2 2v12q0 2-2 2H9zM12 9l6 6m0-6-6 6"/></svg></button>
-    </div>
-    <div class="steps">
-      <button type="button" class="btn" data-d="0.5">+0.5</button><button type="button" class="btn" data-d="1">+1</button><button type="button" class="btn" data-d="2">+2</button><button type="button" class="btn" data-d="3">+3</button>
+    <div id="inBody">
+      <button type="button" id="dateChoice" aria-expanded="false" aria-controls="calPanel"><svg class="" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7.7 3v4m8.6-4v4M3 10.5h18"/></svg>날짜 <span id="picked"></span><svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div id="calPanel" hidden><div class="calh"><div class="calnav"><button type="button" id="calPrev" aria-label="이전 달">‹</button><b id="calM">이번 달</b><button type="button" id="calNext" aria-label="다음 달">›</button></div><span id="calNote">날짜를 누르면 이 항목에 저장돼요</span></div>
+      <div class="cal" id="cal" aria-label="날짜 고르기"></div>
+      </div>
+      <details id="history">
+       <summary><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6v5h5M3 11a9 9 0 1 1 2 7M12 7v5l3 2"/></svg>입력 내역 <span id="historyText" class="num"></span><svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+       <ul class="log" id="log" aria-label="넣은 기록"></ul>
+      </details>
+      <div class="field">
+        <label for="val">더할 수량</label><input id="val" class="num" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="0">
+        <button type="button" id="bClr" aria-label="입력값 지우기"><svg class="" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" aria-hidden="true"><path d="m3 12 6-8h11q2 0 2 2v12q0 2-2 2H9zM12 9l6 6m0-6-6 6"/></svg></button>
+      </div>
+      <div class="steps">
+        <button type="button" class="btn" data-d="0.5">+0.5</button><button type="button" class="btn" data-d="1">+1</button><button type="button" class="btn" data-d="2">+2</button><button type="button" class="btn" data-d="3">+3</button>
+      </div>
     </div>
     <button type="submit" class="btn pri" id="bAddV" disabled>더하기</button>
   </form>
@@ -369,7 +374,7 @@ footer #tUndo::after{content:"";position:absolute;inset:0}
     <div id="grpList"></div>
     <button class="btn" id="bGrp" style="width:100%">묶음 추가</button>
     <div style="display:flex;align-items:center;justify-content:space-between;margin-top:16px;color:var(--mute);font-size:14px">
-      <span>백로그 v18</span><button type="button" class="btn" id="updateCheck">업데이트 확인</button>
+      <span>백로그 v19</span><button type="button" class="btn" id="updateCheck">업데이트 확인</button>
     </div>
     <small role="status" id="updateMsg"></small>
 
@@ -446,7 +451,7 @@ function render(){
 
 /* sheets + phone back button */
 let openV=null;
-function open(v){hideNote();v.scrollTop=0;v.querySelector(".sheet").scrollTop=0;if(openV)openV.classList.remove("open");v.classList.add("open");if(!openV&&!selfPop){try{history.pushState({sheet:1},"")}catch(e){}}openV=v}
+function open(v){hideNote();v.scrollTop=0;v.querySelector(".sheet").scrollTop=0;if(v.id==="vIn")$("inBody").scrollTop=0;if(openV)openV.classList.remove("open");v.classList.add("open");if(!openV&&!selfPop){try{history.pushState({sheet:1},"")}catch(e){}}openV=v}
 function shut(){if(!openV)return;openV.classList.remove("open");if(openV.id==="vEd")render();openV=null;dockNote();document.activeElement&&document.activeElement.blur&&document.activeElement.blur()}
 let selfPop=0;
 function back(){if(!openV)return;shut();try{if(history.state&&history.state.sheet){selfPop++;history.back()}}catch(e){}}
@@ -466,6 +471,23 @@ function preview(){
  $("bAddV").textContent=ok?fmt(n)+" 더하기  ·  합계 "+fmt(total(cur)+n):"더하기"
 }
 val.addEventListener("input",preview);
+// Mobile keyboards can shrink the visible area without changing dvh.
+if(window.visualViewport){
+ const viewport=window.visualViewport;
+ function fitInput(){
+  const sheet=$("vIn"),normal=viewport.scale===1;
+  sheet.style.top=normal?viewport.offsetTop+"px":"";
+  sheet.style.height=normal?viewport.height+"px":"";
+  if(normal&&document.activeElement===$("val")){
+   const body=$("inBody"),box=body.getBoundingClientRect(),field=$("val").parentElement.getBoundingClientRect();
+   if(field.bottom>box.bottom)body.scrollTop+=field.bottom-box.bottom;
+   else if(field.top<box.top)body.scrollTop+=field.top-box.top
+  }
+ }
+ viewport.addEventListener("resize",fitInput);
+ viewport.addEventListener("scroll",fitInput);
+ fitInput()
+}
 function toggleCal(show){
  $("calPanel").hidden=!show;
  $("dateChoice").setAttribute("aria-expanded",String(show))
