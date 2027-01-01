@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="백로그">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="backlog-version" content="17">
+<meta name="backlog-version" content="18">
 <meta name="theme-color" content="#17191b">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.json">
@@ -217,24 +217,25 @@ footer{padding:7px var(--side) 12px;grid-template-columns:minmax(100px,1fr) clam
 #bAddV{width:100%;min-height:56px;font-size:17px;overflow-wrap:anywhere}
 #bAddV:disabled{background:var(--subtle);color:var(--mute);opacity:1}
 
-/* Keep column labels, view selection and close button visible while scrolling. */
-#vTot .sheet{display:flex;flex-direction:column;padding-block:12px max(12px,env(safe-area-inset-bottom));overflow:hidden}
-#vTot .top{flex:none;margin-bottom:8px}
+/* Full-height totals: keep the view selector, close button and column labels at the top.
+   Scroll the rows rather than shrinking text to fit the screen. */
+#vTot .sheet{display:flex;flex-direction:column;height:100%;max-height:none;border-radius:0;padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(12px,env(safe-area-inset-bottom));overflow:hidden}
+#vTot .top{flex:none;margin-bottom:12px}
 #totModes{display:flex;gap:3px;align-items:center;padding:3px;background:var(--bg);border-radius:13px}
-#totModes button{min-height:38px;min-width:67px;padding:0 10px;font-size:14px;font-weight:550;color:var(--mute);border-radius:10px}
+#totModes button{min-height:44px;min-width:67px;padding:0 10px;font-size:15px;font-weight:550;color:var(--mute);border-radius:10px}
 #totModes [aria-pressed=true]{color:var(--ink);font-weight:690;background:var(--panel2);box-shadow:0 1px 3px #0001}
-.totScroll{overflow:auto;overscroll-behavior:contain;min-height:0}
-.tot{border-collapse:separate;border-spacing:0;font-size:16px}
+.totScroll{flex:1 1 auto;overflow:auto;overscroll-behavior:contain;min-height:0}
+.tot{border-collapse:separate;border-spacing:0;font-size:18px}
 .tot col.q{width:26%}
-.tot th{position:sticky;top:0;z-index:1;background:var(--raised);padding:5px 8px 8px}
-.tot td{height:clamp(34px,4.55dvh,43px);padding:3px 8px;line-height:1.2;overflow-wrap:anywhere}
-.tot td.q{font-size:19px;letter-spacing:-.015em;font-weight:650}
-.tot td.d{font-size:15px}
-.tot tr.z td.q{font-weight:480;font-size:17px}
-.tot tr.g td{border-bottom:2px solid var(--raised);padding-block:9px}
-.tot tr.g td.q{font-size:21px}
-.tot .cart td{padding-block:8px}
-.tot td small{line-height:1.35}
+.tot th{position:sticky;top:0;z-index:1;background:var(--raised);padding:7px 8px 10px;font-size:14px}
+.tot td{height:48px;padding:11px 8px;line-height:1.3;overflow-wrap:anywhere}
+.tot td.q{font-size:22px;letter-spacing:-.015em;font-weight:700}
+.tot td.d{font-size:17px}
+.tot tr.z td.q{font-weight:500;font-size:20px}
+.tot tr.g td{border-bottom:2px solid var(--raised);padding-block:13px}
+.tot tr.g td.q{font-size:23px}
+.tot .cart td{padding-block:12px}
+.tot td small{font-size:14px;line-height:1.4}
 #rsYes{background:var(--red);color:var(--bg)}
 #vMenu .option{width:100%;display:flex;align-items:center;gap:12px;min-height:54px;font-size:17px;font-weight:550}
 #vMenu .option+.option{border-top:1px solid var(--line)}
@@ -368,7 +369,7 @@ footer #tUndo::after{content:"";position:absolute;inset:0}
     <div id="grpList"></div>
     <button class="btn" id="bGrp" style="width:100%">묶음 추가</button>
     <div style="display:flex;align-items:center;justify-content:space-between;margin-top:16px;color:var(--mute);font-size:14px">
-      <span>백로그 v17</span><button type="button" class="btn" id="updateCheck">업데이트 확인</button>
+      <span>백로그 v18</span><button type="button" class="btn" id="updateCheck">업데이트 확인</button>
     </div>
     <small role="status" id="updateMsg"></small>
 
