@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="백로그">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="backlog-version" content="20">
+<meta name="backlog-version" content="21">
 <meta name="theme-color" content="#17191b">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.json">
@@ -374,7 +374,7 @@ footer #tUndo::after{content:"";position:absolute;inset:0}
     <div id="grpList"></div>
     <button class="btn" id="bGrp" style="width:100%">묶음 추가</button>
     <div style="display:flex;align-items:center;justify-content:space-between;margin-top:16px;color:var(--mute);font-size:14px">
-      <span>백로그 v19</span><button type="button" class="btn" id="updateCheck">업데이트 확인</button>
+      <span id="appVersion"></span><button type="button" class="btn" id="updateCheck">업데이트 확인</button>
     </div>
     <small role="status" id="updateMsg"></small>
 
@@ -540,17 +540,19 @@ function renderTot(){
   if(totFold){
     // Fixed handover report order; keep saved groups and individual entries intact.
     const groupName=n=>String(n).toLowerCase().replace(/\s+/g,"");
+    const oldestRemaining=names=>names.filter(it=>total(it.id)>0)
+      .map(it=>st.dates[it.id]).filter(Boolean).sort()[0];
     const groupRow=(label,aliases,fallbackRanks,defaultId)=>{
       const g=activeGroups.find(g=>aliases.includes(groupName(g.name)))||activeGroups.find(g=>g.id===defaultId);
       const names=order.filter(it=>g?g.items.includes(it.id):fallbackRanks.includes(xlRank(it.name,0)));
       const t=names.reduce((a,it)=>a+total(it.id),0);
-      const old=names.map(it=>st.dates[it.id]).filter(Boolean).sort()[0];
+      const old=oldestRemaining(names);
       return `<tr class="g"><td>${esc(label)}<small>${esc(names.map(it=>it.name).join(" + "))}</small></td><td class="q">${esc(fmt(t))}</td><td class="d">${esc(md(old))}</td></tr>`;
     };
     const itemRow=(label,rank)=>{
       const names=order.filter(it=>xlRank(it.name,0)===rank);
       const t=names.reduce((a,it)=>a+total(it.id),0);
-      const old=names.map(it=>st.dates[it.id]).filter(Boolean).sort()[0];
+      const old=oldestRemaining(names);
       const has=names.some(it=>list(it.id).length);
       return `<tr class="${has?"":"z"}"><td>${esc(label)}</td><td class="q">${esc(fmt(t))}</td><td class="d">${esc(md(old))}</td></tr>`;
     };
@@ -626,6 +628,7 @@ applyTheme();render();
 (()=>{
  const btn=document.getElementById("updateCheck"),msg=document.getElementById("updateMsg")
  const version=Number(document.querySelector('meta[name="backlog-version"]').content)
+ document.getElementById("appVersion").textContent="백로그 v"+version
  let checking=false,lastCheck=0
  const worker="serviceWorker" in navigator?navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).catch(()=>null):Promise.resolve(null)
  async function check(manual=false){
