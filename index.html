@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="백로그">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="backlog-version" content="19">
+<meta name="backlog-version" content="20">
 <meta name="theme-color" content="#17191b">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.json">
@@ -533,29 +533,30 @@ function renderTot(){
   const order=st.items.map((it,i)=>({it,r:xlRank(it.name,i)})).sort((a,b)=>a.r-b.r).map(x=>x.it);
   const activeGroups=st.groups.filter(g=>g.items.some(id=>order.some(it=>it.id===id)));
   const bf=$("bFold");
-  $("totModes").hidden=!activeGroups.length;
-  if(!activeGroups.length)totFold=false;
+  $("totModes").hidden=false;
   bf.setAttribute("aria-pressed",String(totFold));
   $("byItem").setAttribute("aria-pressed",String(!totFold));
   let rows="";
   if(totFold){
-    const emitted=new Set();
-    for(const it of order){
-      const gs=activeGroups.filter(g=>g.items.includes(it.id));
-      if(!gs.length){
-        const l=list(it.id),t=total(it.id);
-        rows+=`<tr class="${l.length?"":"z"}"><td>${esc(it.name)}</td><td class="q">${l.length?esc(fmt(t)):"0"}</td><td class="d">${esc(md(st.dates[it.id]))}</td></tr>`;
-      }else{
-        for(const g of gs){
-          if(emitted.has(g.id))continue;
-          emitted.add(g.id);
-          const names=order.filter(x=>g.items.includes(x.id));
-          const t=names.reduce((a,x)=>a+total(x.id),0);
-          const old=names.map(x=>st.dates[x.id]).filter(Boolean).sort()[0];
-          rows+=`<tr class="g"><td>${esc(g.name)}<small>${esc(names.map(x=>x.name).join(" + "))}</small></td><td class="q">${esc(fmt(t))}</td><td class="d">${esc(md(old))}</td></tr>`;
-        }
-      }
-    }
+    // Fixed handover report order; keep saved groups and individual entries intact.
+    const groupName=n=>String(n).toLowerCase().replace(/\s+/g,"");
+    const groupRow=(label,aliases,fallbackRanks,defaultId)=>{
+      const g=activeGroups.find(g=>aliases.includes(groupName(g.name)))||activeGroups.find(g=>g.id===defaultId);
+      const names=order.filter(it=>g?g.items.includes(it.id):fallbackRanks.includes(xlRank(it.name,0)));
+      const t=names.reduce((a,it)=>a+total(it.id),0);
+      const old=names.map(it=>st.dates[it.id]).filter(Boolean).sort()[0];
+      return `<tr class="g"><td>${esc(label)}<small>${esc(names.map(it=>it.name).join(" + "))}</small></td><td class="q">${esc(fmt(t))}</td><td class="d">${esc(md(old))}</td></tr>`;
+    };
+    const itemRow=(label,rank)=>{
+      const names=order.filter(it=>xlRank(it.name,0)===rank);
+      const t=names.reduce((a,it)=>a+total(it.id),0);
+      const old=names.map(it=>st.dates[it.id]).filter(Boolean).sort()[0];
+      const has=names.some(it=>list(it.id).length);
+      return `<tr class="${has?"":"z"}"><td>${esc(label)}</td><td class="q">${esc(fmt(t))}</td><td class="d">${esc(md(old))}</td></tr>`;
+    };
+    rows=groupRow("Retail+RG",["retail+rg","재완-기타"],[4,9,10,11,12,13],"g0")
+      +groupRow("Retail+RG 재고조사",["retail+rg재고조사","rcrt·재대·2층·3층"],[5,6,7,8],"g1")
+      +itemRow("작파",2)+itemRow("택오",3)+itemRow("재인계",0)+itemRow("고시",14);
   }else{
     rows=order.map(it=>{const l=list(it.id),t=total(it.id);
       return `<tr class="${l.length?"":"z"}"><td>${esc(it.name)}</td><td class="q">${l.length?esc(fmt(t)):"0"}</td><td class="d">${esc(md(st.dates[it.id]))}</td></tr>`}).join("");
@@ -563,7 +564,7 @@ function renderTot(){
   const agv=order.filter(it=>{const r=xlRank(it.name,0);return r===7||r===8});
   const agvCart=agv.reduce((a,it)=>a+total(it.id),0)*2;
   const cartRow=`<tr class="cart ${agvCart?"g":"z"}"><td>2층·3층 카트<small>${agv.length?esc(agv.map(it=>it.name).join(" + ")):"2층 + 3층"} (0.5=1)</small></td><td class="q">${esc(fmt(agvCart))}</td><td class="d"></td></tr>`;
-  $("tot").innerHTML=`<colgroup><col><col class="q"><col class="d"></colgroup><tr><th>항목</th><th>수량</th><th>날짜</th></tr>`+rows+cartRow;
+  $("tot").innerHTML=`<colgroup><col><col class="q"><col class="d"></colgroup><tr><th>항목</th><th>수량</th><th>날짜</th></tr>`+rows+(totFold?"":cartRow);
 }
 function showTotals(grouped){
   totFold=grouped;
